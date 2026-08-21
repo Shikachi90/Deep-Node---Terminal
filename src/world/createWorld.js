@@ -1,6 +1,6 @@
 import { showMap } from './showMap.js';
 
-import { height, width, world } from '../../variables/global.js';
+import { height, width, world, randomInt } from '../../variables/global.js';
 
 import { locationTypes } from '../../variables/locationTypes.js';
 
@@ -68,10 +68,18 @@ function distributeResources(locationType) {
   return stock;
 }
 
-function somarLoot(res) {
+export function somarLoot(loot, localLoot) {
   let result = 0;
-  for (const key in res) {
-    result += res[key].rarity;
+  for (const key in loot) {
+    if (localLoot !== undefined) {
+      if (localLoot[loot[key].id]) {
+        result += loot[key].rarity;
+        continue;
+      }
+
+    } else {
+      result += loot[key].rarity;
+    }
   }
   return result;
 }
@@ -82,7 +90,4 @@ function somarLocal(res) {
     result += res[key];
   }
   return result;
-}
-function randomInt(min, max) {
-  return Math.floor(Math.random() * (max - min + 1)) + min;
 }

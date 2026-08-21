@@ -11,7 +11,6 @@ export const locationTypes = {
       { name: "Investigar", value: "investigate", description: "Você irá procurar mais profundamente coisas na floresta.", loot: [1, 2, 3] },
       { name: "Olhar Inventario", value: "inventory", description: "Você olha o inventário para ver os itens que você tem." },
       { name: "Voltar", value: "exit", description: "Você sai da floresta e vai para o mapa.", loot: [1, 2, 3] },
-      { name: "Teste", value: "test", description: "Você sai da floresta e vai para o mapa.", loot: [1, 2, 3] },
     ]
   },
   vein: {

@@ -1,6 +1,8 @@
 import inquirer from 'inquirer';
-import { letters, width, height, selectedLocation, setSelectedLocation, addItemInv, inventory, collectMsg } from '../../variables/global.js';
+import { randomInt, addItemInv } from '../../variables/global.js';
 import { showHud } from '../showHud.js';
+
+import { somarLoot } from './createWorld.js';
 
 import { theme } from '../../variables/theme.js';
 
@@ -13,11 +15,20 @@ export async function enterLocal(world, selectedLocation, msg) {
 
   showHud("local");
   console.log(msg ?? "");
+  // console.log(selectedLocation.initialTotalLoot);
+  // console.log(selectedLocation);
 
   const locationType = locationTypes[selectedLocation.name]
 
-  console.log("\n\n Selected Location: \n")
-  console.log(selectedLocation)
+  if (selectedLocation.depleted) {
+    for(const action of locationType.actions) {
+      if (action.value === "collect") {
+        action.name = "Local vazio!"
+        action.value = "empty";
+        action.description = "Você já explorou esse local completamente!"
+      }
+    }
+  }
 
   const question01 = await inquirer.prompt([
     {
@@ -32,17 +43,24 @@ export async function enterLocal(world, selectedLocation, msg) {
 
     navegateWorld(world);
   } else if (question01.action === "collect") {
-    const stockRes = await collect(selectedLocation, loots[selectedLocation.name])
+    selectedLocation.initialTotalLoot = somarLoot(loots[selectedLocation.name], selectedLocation.resources);
+
+    let stockRes = await collect(selectedLocation, loots[selectedLocation.name])
     enterLocal(world, selectedLocation, stockRes)
+
   } else if (question01.action === "inventory") {
     await showHud("inventory")
     enterLocal(world, selectedLocation, msg)
+
   } else if (question01.action === "test") {
     console.log("\n\n Selected Location: \n")
     console.log(selectedLocation)
 
     enterLocal(world, selectedLocation)
 
+  } else if (question01.action === "empty") {
+    const result = Msg(selectedLocation.name, 0, "empty");
+    enterLocal(world, selectedLocation, result)
   }
 }
 
@@ -52,7 +70,7 @@ async function collect(location, lootTable) {
 
   for (let i = 0; i < rolls; i++) {
     const choose = weightedPick(lootTable, location);
-    console.log(`Choose: ${JSON.stringify(choose)} \n`)
+    console.log(`\n\n   > : Choose: ${JSON.stringify(choose)} \n`)
     if (!choose) {
       break;
     }
@@ -60,7 +78,7 @@ async function collect(location, lootTable) {
 
     if (location.resources[choose.id] < much) {
       stock[choose.id] = (stock[choose.id] || 0) + location.resources[choose.id];
-      location.resources[choose.id] -= stock[choose.id]
+      delete location.resources[choose.id];
       addItemInv(choose.id, location.resources[choose.id]);
 
     } else {
@@ -74,19 +92,19 @@ async function collect(location, lootTable) {
   function weightedPick(table, location) {
 
     let totalWeight = randomInt(0, location.initialTotalLoot);
+    console.log(`\n A escolha entre 0 a ${location.initialTotalLoot} foi = ${totalWeight}\n`);
+
     for (let i = 0; i < table.length; i++) {
       if (location.resources[table[i].id] > 0) {
-        console.log(`O item é ${table[i].id} (${location.resources[table[i].id]}) totalWeight : ${totalWeight} - ${table[i].rarity} = ${totalWeight - table[i].rarity}`)
+        console.log(`\nTable: ${JSON.stringify(table[i])} \n`);
+        console.log(`     O item é ${table[i].id} (${location.resources[table[i].id]}) totalWeight : ${totalWeight} - ${table[i].rarity} = ${totalWeight - table[i].rarity}`)
         totalWeight -= table[i].rarity
 
         if (totalWeight <= 0) {
           return table[i]
-        } else {
-          console.log(`AI AI AI ${table[i].id} (${location.resources[table[i].id]}) Não é zero, porém totalWeight é ${totalWeight}`)
         }
       } else {
-        console.log(`EI EI EI EI OS RECURSOS SÃO MENORES QUE 0`);
-        break;
+        continue;
       }
     }
     return null;
@@ -94,7 +112,7 @@ async function collect(location, lootTable) {
 
 
 
-  return await collectMsg(location.name, stock);
+  return await Msg(location.name, stock, "collect");
 
 }
 
@@ -105,7 +123,7 @@ function somarStatusLocal(res) {
   for (const key in res.resources) {
     new_total += res.resources[key];
   }
-  const percentual = Math.round((new_total / res.initialTotal) * 100)
+  let percentual = Math.round((new_total / res.initialTotal) * 100)
 
   if (percentual <= 5) {
     percentual = 0;
@@ -115,6 +133,27 @@ function somarStatusLocal(res) {
   return percentual;
 }
 
-function randomInt(min, max) {
-  return Math.floor(Math.random() * (max - min + 1)) + min;
+async function Msg(biome, itens, type) {
+  let msgs = [];
+  let msg = ``;
+  if (type === "collect") {
+    if (biome === "forest") {
+      msgs.push(`Explorando você encontrou:`);
+      msgs.push(`Dando uma olhada na ${theme.info("floresta")} profunda, você acha:`);
+      msgs.push(`Você encontrou:`);
+
+      msg = msgs[Math.floor(Math.random() * msgs.length)];
+      msg = `\n >--   ${msg}`
+
+      for (const item in itens) {
+        msg += `\n    + ${theme.quantity(itens[item])} "${theme.resourceName(item)}"`;
+      }
+    }
+  } else if (type === "empty") {
+    msg = `\n >--   ${theme.info(`    O local está vazio de recuros.`)}`
+  } else {
+    msg = `\n >--   `
+  }
+
+  return `${msg} \n`;
 }

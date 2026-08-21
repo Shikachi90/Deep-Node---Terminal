@@ -5,8 +5,10 @@ import { itemList } from '../variables/itemList.js';
 import { life, oxygen, lifeMax, oxygenMax, inventory } from '../variables/global.js';
 import { locationTypes } from '../variables/locationTypes.js';
 
+import { theme } from '../variables/theme.js';
+
 export async function showHud(type, world) {
-  console.clear();
+  // console.clear();
 
   if (type === "map") {
 
@@ -31,8 +33,8 @@ function showInfosPlayer() {
   const msg = `\n Vida: ${life}/${lifeMax} - Oxigênio: ${oxygen}/${oxygenMax}`
   console.log(centerBlock(msg));
 }
-
 async function showInventory() {
+  let aba = 0;
   const title = `\n\n Inventário \n`;
   let itemMsg = [];
   //   actions: [
@@ -43,10 +45,13 @@ async function showInventory() {
   // ]
 
   for (const item in inventory) {
+    console.log(` FUDIDO É A RODADA: ${aba + 1}`)
+    aba += 1;
     itemMsg.push({ name: `> [ ${item} ]: ${inventory[item]}\n`, value: item, description: `> [ Descrição: ]: ${itemList[item]?.description}\n` });
   }
-  itemMsg.push({ name: "Voltar", value: "exit", description: "Voltar ao mapa." });
 
+  itemMsg.push({ name: `  ${theme.danger('<-  Voltar')}\n`, value: "exit", description: "Voltar ao mapa." });
+  console.log(itemMsg);
   console.log(centerBlock(title));
   const inventoryAction = await inquirer.prompt([
     {
@@ -54,6 +59,7 @@ async function showInventory() {
       name: 'action',
       message: '\n',
       choices: itemMsg,
+      pageSize: 20,
     },
   ]);
 

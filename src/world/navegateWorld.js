@@ -1,5 +1,5 @@
 import inquirer from 'inquirer';
-import { letters, width, height, selectedLocation, setSelectedLocation } from '../../variables/global.js';
+import { letters, width, height, setSelectedLocation, randomInt } from '../../variables/global.js';
 import { showHud } from '../showHud.js';
 
 import { enterLocal } from './enterLocal.js';
@@ -38,7 +38,7 @@ export async function navegateWorld(world, error) {
       {
         type: 'confirm',
         name: 'confirm',
-        message: `Deseja confirmar a localização? Você escolheu: ${question.location} aonde tem: ${locationType?.name}`,
+        message: `Deseja confirmar a localização? Você escolheu: ${theme.info(question.location)} aonde tem: ${locationType?.name}`,
       },
     ]);
 
@@ -48,7 +48,11 @@ export async function navegateWorld(world, error) {
       return;
     } else {
 
-      enterLocal(world, locationType);
+      const descMsgs = locationTypes[locationType.name]?.descriptions;
+      const indexMsg = randomInt(0, descMsgs.length - 1);
+      const msg = `\n\n     >   " ${theme.info(descMsgs[indexMsg])} " \n\n`;
+
+      enterLocal(world, locationType, msg);
     }
 
   } else {
