@@ -10,4 +10,11 @@ export const theme = {
   dim: chalk.gray,
   resourceName: chalk.bold.white,
   quantity: chalk.bold.yellow,
+
+
 };
+
+export function highlightEx(text) {
+
+  return theme.quantity.bgBlue(`\n -=${theme.quantity(text)} =-\n`)
+}

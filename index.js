@@ -1,24 +1,22 @@
-import inquirer from 'inquirer';
+import inquirer from "inquirer";
 
-import { motherShip } from './src/ship.js';
-import { menu } from './src/menu.js';
+import { motherShip } from "./src/ship.js";
+import { menu } from "./src/menu.js";
 
-import { initWorld } from './src/world/index.js';
+import { initWorld } from "./src/world/index.js";
 
-import { showNotice } from './src/notice.js';
+import { showNotice } from "./src/notice.js";
 
 async function startGame() {
   console.clear();
   try {
     const result = await menu();
 
-    console.log(`Você escolheu: ${result}`);
-
     showNotice(result.message);
 
     if (result.value === "newGame") {
       await motherShip();
-    } else if(result.value === "continue") {
+    } else if (result.value === "continue") {
       await motherShip();
     }
   } catch (err) {
@@ -28,8 +26,7 @@ async function startGame() {
     }
     throw err;
   }
-
 }
 
-//startGame();
-initWorld();
+startGame();
+// initWorld();
